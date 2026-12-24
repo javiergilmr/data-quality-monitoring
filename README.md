@@ -45,7 +45,7 @@ Built with Python, DuckDB, NumPy and Parquet. No database server is needed.
 
 ## Getting started
 
-Requires Python 3.11 or later and your own copy of *dunnhumby – The Complete Journey* as the reference.
+Requires Python 3.12 or later and your own copy of *dunnhumby – The Complete Journey* as the reference.
 
 ```powershell
 python -m venv .venv
