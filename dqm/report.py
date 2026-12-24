@@ -1,13 +1,79 @@
-"""Static, self-contained Before & After report."""
+"""Static, self-contained Before & After report, in English and Spanish."""
 from html import escape
 from pathlib import Path
 
-LABELS = {
-    "duplicate_record": "Registros duplicados", "null_value": "Valores nulos", "invalid_type": "Tipos inválidos",
-    "orphan_fk": "Claves huérfanas", "invalid_date": "Fechas inválidas", "incorrect_price": "Precios incorrectos",
-    "invalid_quantity": "Cantidades inválidas", "inconsistent_category": "Categorías inconsistentes",
-    "unexpected_value": "Valores inesperados", "missing_record": "Registros faltantes",
-    "schema_change": "Cambios de esquema"}
+TEXT = {
+    "en": {
+        "labels": {
+            "duplicate_record": "Duplicate records", "null_value": "Null values", "invalid_type": "Invalid types",
+            "orphan_fk": "Orphan foreign keys", "invalid_date": "Invalid dates", "incorrect_price": "Incorrect prices",
+            "invalid_quantity": "Invalid quantities", "inconsistent_category": "Inconsistent categories",
+            "unexpected_value": "Unexpected values", "missing_record": "Missing records",
+            "schema_change": "Schema changes"},
+        "title": "Data quality: Before &amp; After",
+        "intro": "Synthetic data generated from aggregate statistics. These are not the results of a real business. "
+                 "Seed {seed}, {households:,} households, {anomalies:,} injected anomalies.",
+        "impact": "Business impact",
+        "scenarios": "<b>Before</b> is computed on the dirty data with no controls. <b>After</b> is computed on what "
+                     "the engine approves. <b>Clean</b> is the reference truth. Percentages are the difference from Clean.",
+        "kpis": {"sales": "Sales", "lines": "Sales lines", "baskets": "Baskets", "households": "Households",
+                 "avg_basket": "Average basket", "departments": "Distinct departments"},
+        "quarantine": "Quarantining rows avoids false figures, but it also leaves sales out: After does not recover "
+                      "what it cannot repair.",
+        "by_department": "Sales by department (top 8)",
+        "series": ["Before (no controls)", "After (validated)", "Clean (reference)"],
+        "clipped": "Bars are clipped at 1.25 times the largest reference value; the figure shows the actual value.",
+        "detection": "How well the engine detects",
+        "compared": "Compared against the ground truth. False positive: a finding with no injected anomaly. False "
+                    "negative: an anomaly that was not detected. On the Clean dataset the engine raises "
+                    "<b>{clean_findings:,}</b> findings.",
+        "detail": "Detail", "anomaly": "Anomaly",
+        "overall": "Total (with the right type)", "row_detection": "Affected rows (any type)",
+        "unit": "Unit of measure: row and type; (table, column) for schema changes; (table, day or week and store) "
+                "for missing records. A deleted row cannot be identified, only the control total that no longer matches.",
+        "limits": "Limits of this evaluation",
+        "limit_items": [
+            "The injector and the engine are written by the same project, so these figures are a ceiling and do not "
+            "predict performance on real errors.",
+            "Subtle errors (a price 1.4 times higher or a quantity 4 times higher) usually stay within the thresholds.",
+            "Detecting missing records depends on the source system delivering control totals."],
+    },
+    "es": {
+        "labels": {
+            "duplicate_record": "Registros duplicados", "null_value": "Valores nulos", "invalid_type": "Tipos inválidos",
+            "orphan_fk": "Claves huérfanas", "invalid_date": "Fechas inválidas", "incorrect_price": "Precios incorrectos",
+            "invalid_quantity": "Cantidades inválidas", "inconsistent_category": "Categorías inconsistentes",
+            "unexpected_value": "Valores inesperados", "missing_record": "Registros faltantes",
+            "schema_change": "Cambios de esquema"},
+        "title": "Calidad de datos: Before &amp; After",
+        "intro": "Datos sintéticos generados a partir de estadísticas agregadas. No son resultados de un negocio real. "
+                 "Semilla {seed}, {households:,} hogares, {anomalies:,} anomalías inyectadas.",
+        "impact": "Impacto en el negocio",
+        "scenarios": "<b>Before</b> calcula sobre los datos sucios sin controles. <b>After</b> calcula sobre lo que "
+                     "aprueba el motor. <b>Clean</b> es la verdad de referencia. El porcentaje es la diferencia contra Clean.",
+        "kpis": {"sales": "Ventas", "lines": "Líneas de venta", "baskets": "Tickets", "households": "Hogares",
+                 "avg_basket": "Ticket medio", "departments": "Departamentos distintos"},
+        "quarantine": "Poner filas en cuarentena evita cifras falsas, pero también deja ventas fuera: After no "
+                      "recupera lo que no puede reparar.",
+        "by_department": "Ventas por departamento (8 principales)",
+        "series": ["Before (sin controles)", "After (validado)", "Clean (referencia)"],
+        "clipped": "Las barras se recortan en 1,25 veces el mayor valor de referencia; la cifra muestra el valor real.",
+        "detection": "Qué tan bien detecta el motor",
+        "compared": "Comparación contra el ground truth. Falso positivo: hallazgo sin anomalía inyectada. Falso "
+                    "negativo: anomalía no detectada. Sobre el dataset Clean el motor produce "
+                    "<b>{clean_findings:,}</b> hallazgos.",
+        "detail": "Detalle", "anomaly": "Anomalía",
+        "overall": "Total (con tipo correcto)", "row_detection": "Filas afectadas (cualquier tipo)",
+        "unit": "Unidad de medida: fila y tipo; (tabla, columna) en cambios de esquema; (tabla, día o semana y tienda) "
+                "en registros faltantes. Una fila eliminada no se puede identificar, solo el total de control que ya no cuadra.",
+        "limits": "Límites de esta evaluación",
+        "limit_items": [
+            "El mismo proyecto escribe el inyector y el motor, así que estas cifras son un techo y no predicen el "
+            "desempeño con errores reales.",
+            "Los errores sutiles (un precio 1,4 veces mayor o una cantidad 4 veces mayor) suelen quedar dentro de los umbrales.",
+            "La detección de faltantes depende de que el sistema de origen entregue totales de control."],
+    },
+}
 
 CSS = """
 :root{color-scheme:light dark;--bg:#fff;--fg:#191919;--muted:#666;--line:#e4e4e4;--s1:#257de0;--s2:#f47230;--s3:#00b894}
@@ -21,6 +87,8 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}th:fi
 .group{display:grid;grid-template-columns:200px 1fr;gap:8px;margin:12px 0;align-items:center}
 .bar{display:flex;align-items:center;gap:8px;margin-bottom:2px}.bar b{height:12px;border-radius:0 4px 4px 0;min-width:1px}
 .bar small{color:var(--muted);white-space:nowrap}
+.switch{float:right}.switch button{font:inherit;background:none;color:var(--muted);border:1px solid var(--line);padding:2px 10px;cursor:pointer}
+.switch button[aria-pressed=true]{color:var(--fg);border-color:var(--s1)}
 @media (max-width:600px){.group{grid-template-columns:1fr}}
 """
 
@@ -58,66 +126,81 @@ def bars(groups, series, scale, fmt):
     return "".join(out)
 
 
-def render(path: Path, scenarios: dict, metrics: dict, context: dict) -> None:
+def section(lang, scenarios, metrics, context):
+    t = TEXT[lang]
     clean, before, after = scenarios["clean"], scenarios["before"], scenarios["after"]
-    kpi_rows = []
-    for key, label, fmt in (("sales", "Ventas", money), ("lines", "Líneas de venta", "{:,}".format),
-                            ("baskets", "Tickets", "{:,}".format), ("households", "Hogares", "{:,}".format),
-                            ("avg_basket", "Ticket medio", "${:,.2f}".format)):
-        kpi_rows.append([label, fmt(before[key]), gap(before[key], clean[key]), fmt(after[key]),
-                         gap(after[key], clean[key]), fmt(clean[key])])
-    kpi_rows.append(["Departamentos distintos", len(before["departments"]), "", len(after["departments"]), "",
+    formats = {"sales": money, "lines": "{:,}".format, "baskets": "{:,}".format, "households": "{:,}".format,
+               "avg_basket": "${:,.2f}".format}
+    kpi_rows = [[t["kpis"][key], fmt(before[key]), gap(before[key], clean[key]), fmt(after[key]),
+                 gap(after[key], clean[key]), fmt(clean[key])] for key, fmt in formats.items()]
+    kpi_rows.append([t["kpis"]["departments"], len(before["departments"]), "", len(after["departments"]), "",
                      len(clean["departments"])])
 
     top = sorted(clean["departments"], key=clean["departments"].get, reverse=True)[:8]
-    series = [("Before (sin controles)", 2), ("After (validado)", 1), ("Clean (referencia)", 3)]
+    series = list(zip(t["series"], (2, 1, 3)))
     groups = [(d, [s["departments"].get(d, 0) for s in (before, after, clean)]) for d in top]
     # the scale follows the reference, so an inflated Before is clipped and keeps its printed value
     scale = 1.25 * max((clean["departments"][d] for d in top), default=1)
 
     by_type = metrics["by_type"]
-    quality = bars([(LABELS[k], [m["precision"], m["recall"]]) for k, m in by_type.items()],
+    quality = bars([(t["labels"][k], [m["precision"], m["recall"]]) for k, m in by_type.items()],
                    [("Precision", 1), ("Recall", 2)], 1.0, pct)
-    detail = [[LABELS[k], m["tp"], m["fp"], m["fn"], pct(m["precision"]), pct(m["recall"]), pct(m["f1"])]
-              for k, m in by_type.items()]
-    for name, key in (("Total (con tipo correcto)", "overall"), ("Filas afectadas (cualquier tipo)", "row_detection")):
-        m = metrics[key]
-        detail.append([name, m["tp"], m["fp"], m["fn"], pct(m["precision"]), pct(m["recall"]), pct(m["f1"])])
+    named = [(t["labels"][k], m) for k, m in by_type.items()]
+    named += [(t[key], metrics[key]) for key in ("overall", "row_detection")]
+    detail = [[name, m["tp"], m["fp"], m["fn"], pct(m["precision"]), pct(m["recall"]), pct(m["f1"])]
+              for name, m in named]
+    limits = "".join(f"<li>{item}</li>" for item in t["limit_items"])
+    hidden = "" if lang == "en" else " hidden"
 
-    html = f"""<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Data Quality: Before &amp; After</title><style>{CSS}</style></head><body>
-<h1>Calidad de datos: Before &amp; After</h1>
-<p class="note">Datos sintéticos generados a partir de estadísticas agregadas. No son resultados de un negocio real.
-Semilla {context['seed']}, {context['households']:,} hogares, {context['anomalies']:,} anomalías inyectadas.</p>
+    return f"""<main lang="{lang}"{hidden}>
+<h1>{t['title']}</h1>
+<p class="note">{t['intro'].format(**context)}</p>
 
-<h2>Impacto en el negocio</h2>
-<p><b>Before</b> calcula sobre los datos sucios sin controles. <b>After</b> calcula sobre lo que aprueba el motor.
-<b>Clean</b> es la verdad de referencia. El porcentaje es la diferencia contra Clean.</p>
+<h2>{t['impact']}</h2>
+<p>{t['scenarios']}</p>
 {table(["KPI", "Before", "Δ", "After", "Δ", "Clean"], kpi_rows)}
-<p class="note">Poner filas en cuarentena evita cifras falsas, pero también deja ventas fuera: After no recupera lo que
-no puede reparar.</p>
+<p class="note">{t['quarantine']}</p>
 
-<h2>Ventas por departamento (8 principales)</h2>
-{bars(groups, series, scale, lambda v: money(v))}
-<p class="note">Las barras se recortan en 1,25 veces el mayor valor de referencia; la cifra muestra el valor real.</p>
+<h2>{t['by_department']}</h2>
+{bars(groups, series, scale, money)}
+<p class="note">{t['clipped']}</p>
 
-<h2>Qué tan bien detecta el motor</h2>
-<p>Comparación contra el ground truth. Falso positivo: hallazgo sin anomalía inyectada. Falso negativo: anomalía
-no detectada. Sobre el dataset Clean el motor produce <b>{context['clean_findings']:,}</b> hallazgos.</p>
+<h2>{t['detection']}</h2>
+<p>{t['compared'].format(**context)}</p>
 {quality}
-<h3>Detalle</h3>
-{table(["Anomalía", "TP", "FP", "FN", "Precision", "Recall", "F1"], detail)}
-<p class="note">Unidad de medida: fila y tipo; (tabla, columna) en cambios de esquema; (tabla, día o semana y tienda)
-en registros faltantes. Una fila eliminada no se puede identificar, solo el total de control que ya no cuadra.</p>
+<h3>{t['detail']}</h3>
+{table([t["anomaly"], "TP", "FP", "FN", "Precision", "Recall", "F1"], detail)}
+<p class="note">{t['unit']}</p>
 
-<h2>Límites de esta evaluación</h2>
-<ul>
-<li>El mismo proyecto escribe el inyector y el motor, así que estas cifras son un techo y no predicen el desempeño
-con errores reales.</li>
-<li>Los errores sutiles (un precio 1,4 veces mayor o una cantidad 4 veces mayor) suelen quedar dentro de los umbrales.</li>
-<li>La detección de faltantes depende de que el sistema de origen entregue totales de control.</li>
-</ul>
+<h2>{t['limits']}</h2>
+<ul>{limits}</ul>
+</main>"""
+
+
+# The choice is remembered when the browser allows storage; #es or #en in the address wins.
+SCRIPT = """
+function setLanguage(lang){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('main').forEach(function(m){m.hidden=m.lang!==lang});
+  document.querySelectorAll('.switch button').forEach(function(b){b.setAttribute('aria-pressed',b.value===lang)});
+  try{localStorage.setItem('dqm-lang',lang)}catch(e){}
+}
+var saved=null;try{saved=localStorage.getItem('dqm-lang')}catch(e){}
+var asked=location.hash.slice(1);
+setLanguage(asked==='es'||asked==='en'?asked:saved==='es'?'es':'en');
+"""
+
+
+def render(path: Path, scenarios: dict, metrics: dict, context: dict) -> None:
+    pages = "".join(section(lang, scenarios, metrics, context) for lang in TEXT)
+    html = f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Quality: Before &amp; After</title><style>{CSS}</style></head><body>
+<nav class="switch" aria-label="Language / Idioma">
+<button type="button" value="en" aria-pressed="true" onclick="setLanguage(this.value)">English</button>
+<button type="button" value="es" aria-pressed="false" onclick="setLanguage(this.value)">Español</button></nav>
+{pages}
+<script>{SCRIPT}</script>
 </body></html>
 """
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -56,7 +56,7 @@ $env:DQM_SOURCE_DIR = "C:\path\to\dunnhumby_complete_journey"   # or edit config
 .venv\Scripts\python -m pytest         # does not need dunnhumby
 ```
 
-The report is written to `reports/before_after.html` (in Spanish).
+The report is written to `reports/before_after.html`, in English with a Spanish toggle.
 
 Anomaly rates live in `config/pipeline.toml` and can be overridden on the command line:
 
