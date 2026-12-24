@@ -28,6 +28,17 @@ TEXT = {
                     "negative: an anomaly that was not detected. On the Clean dataset the engine raises "
                     "<b>{clean_findings:,}</b> findings.",
         "detail": "Detail", "anomaly": "Anomaly",
+        "glossary_title": "How to read these columns",
+        "glossary": [
+            ("TP (true positive)", "There was an error and the engine detected it. For example, a price multiplied by "
+             "100 that was flagged."),
+            ("FP (false positive)", "The engine flagged something that was not that error: a false alarm. It includes "
+             "rows with a different error, such as a wrong quantity reported as a wrong price."),
+            ("FN (false negative)", "There was an error and the engine missed it. For example, a price 1.4 times "
+             "higher that passed as normal."),
+            ("Precision = TP / (TP + FP)", "Of everything the engine flagged, how much was right."),
+            ("Recall = TP / (TP + FN)", "Of all the errors there were, how many it found."),
+            ("F1", "Precision and recall in one number. It is high only when both are.")],
         "overall": "Total (with the right type)", "row_detection": "Affected rows (any type)",
         "unit": "Unit of measure: row and type; (table, column) for schema changes; (table, day or week and store) "
                 "for missing records. A deleted row cannot be identified, only the control total that no longer matches.",
@@ -63,6 +74,17 @@ TEXT = {
                     "negativo: anomalía no detectada. Sobre el dataset Clean el motor produce "
                     "<b>{clean_findings:,}</b> hallazgos.",
         "detail": "Detalle", "anomaly": "Anomalía",
+        "glossary_title": "Cómo leer estas columnas",
+        "glossary": [
+            ("TP (verdadero positivo)", "Había un error y el motor lo detectó. Por ejemplo, un precio multiplicado "
+             "por 100 que quedó marcado."),
+            ("FP (falso positivo)", "El motor marcó algo que no era ese error: una falsa alarma. Incluye filas con "
+             "otro error, como una cantidad mala reportada como precio malo."),
+            ("FN (falso negativo)", "Había un error y el motor no lo vio. Por ejemplo, un precio 1,4 veces mayor que "
+             "pasó como normal."),
+            ("Precision = TP / (TP + FP)", "De todo lo que el motor marcó, cuánto era cierto."),
+            ("Recall = TP / (TP + FN)", "De todos los errores que había, cuántos encontró."),
+            ("F1", "Precision y recall en un solo número. Solo es alto si ambos lo son.")],
         "overall": "Total (con tipo correcto)", "row_detection": "Filas afectadas (cualquier tipo)",
         "unit": "Unidad de medida: fila y tipo; (tabla, columna) en cambios de esquema; (tabla, día o semana y tienda) "
                 "en registros faltantes. Una fila eliminada no se puede identificar, solo el total de control que ya no cuadra.",
@@ -83,6 +105,7 @@ h2{margin-top:40px}.note{color:var(--muted)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
 .scroll{overflow-x:auto}
+dt{font-weight:600}dd{margin:0 0 8px;color:var(--muted)}
 .legend span{margin-right:16px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .group{display:grid;grid-template-columns:200px 1fr;gap:8px;margin:12px 0;align-items:center}
 .bar{display:flex;align-items:center;gap:8px;margin-bottom:2px}.bar b{height:12px;border-radius:0 4px 4px 0;min-width:1px}
@@ -149,6 +172,7 @@ def section(lang, scenarios, metrics, context):
     named += [(t[key], metrics[key]) for key in ("overall", "row_detection")]
     detail = [[name, m["tp"], m["fp"], m["fn"], pct(m["precision"]), pct(m["recall"]), pct(m["f1"])]
               for name, m in named]
+    glossary = "".join(f"<dt>{term}</dt><dd>{meaning}</dd>" for term, meaning in t["glossary"])
     limits = "".join(f"<li>{item}</li>" for item in t["limit_items"])
     hidden = "" if lang == "en" else " hidden"
 
@@ -167,6 +191,8 @@ def section(lang, scenarios, metrics, context):
 
 <h2>{t['detection']}</h2>
 <p>{t['compared'].format(**context)}</p>
+<h3>{t['glossary_title']}</h3>
+<dl>{glossary}</dl>
 {quality}
 <h3>{t['detail']}</h3>
 {table([t["anomaly"], "TP", "FP", "FN", "Precision", "Recall", "F1"], detail)}
