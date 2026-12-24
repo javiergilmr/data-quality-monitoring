@@ -1,0 +1,25 @@
+[source]
+# Read-only. Override with the DQM_SOURCE_DIR environment variable.
+dir = "C:/retail-analytics-platform/data/raw/dunnhumby_complete_journey"
+
+[scale]
+seed = 42
+households = 500
+stores = 60
+products = 8000
+causal_rows = 150000
+
+# Share of rows (0.01 = 1%) of each eligible table. One row gets at most one anomaly.
+[anomalies]
+duplicate_record = 0.010
+null_value = 0.010
+invalid_type = 0.005
+orphan_fk = 0.005
+invalid_date = 0.005
+incorrect_price = 0.008
+invalid_quantity = 0.008
+inconsistent_category = 0.010
+unexpected_value = 0.005
+missing_record = 0.010
+# Share of TABLES (not rows) whose header changes: rename, drop, add or reorder.
+schema_change = 0.5
